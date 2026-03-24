@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>தமிழ் நீதி கண்ணாடி — Thirukkural AI Compass</title>
+<meta name="description" content="உங்கள் தர்மசங்கடத்திற்கு திருக்குறள் பதில் சொல்லும். AI-powered Tamil Moral Compass.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@300;400;600;700&family=Noto+Sans+Tamil:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:       #1c1008;
+    --gold:      #b8730a;
+    --gold-lt:   #e8a830;
+    --gold-dim:  rgba(184,115,10,0.15);
+    --ember:     #7a1e00;
+    --parchment: #faf3e8;
+    --stone:     #c8b89a;
+    --mist:      #f0e6d0;
+    --deep:      #110800;
+    --card-bg:   rgba(255,248,235,0.04);
+    --border:    rgba(184,115,10,0.22);
+    --border-hi: rgba(184,115,10,0.55);
+    --text-main: #f0e6d0;
+    --text-dim:  #a09070;
+    --text-hint: #6a5840;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--deep);
+    color: var(--text-main);
+    font-family: 'Noto Serif Tamil', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ── GRAIN OVERLAY ── */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ── AMBIENT GLOW ── */
+  .ambient {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(ellipse 70% 50% at 50% -10%, rgba(122,30,0,0.25) 0%, transparent 55%),
+      radial-gradient(ellipse 50% 40% at 10% 90%,  rgba(184,115,10,0.10) 0%, transparent 50%),
+      radial-gradient(ellipse 40% 40% at 90% 70%,  rgba(122,30,0,0.08) 0%, transparent 50%);
+  }
+
+  /* ── ROTATING RINGS ── */
+  .ring {
+    position: fixed; border-radius: 50%;
+    border: 1px solid rgba(184,115,10,0.07);
+    pointer-events: none; z-index: 0;
+    animation: rot linear infinite;
+  }
+  .ring:nth-child(1) { width:700px; height:700px; top:50%; left:50%; margin:-350px; animation-duration:90s; }
+  .ring:nth-child(2) { width:1100px;height:1100px;top:50%; left:50%; margin:-550px; animation-duration:150s; animation-direction:reverse; border-style:dashed; opacity:.5; }
+  .ring:nth-child(3) { width:1500px;height:1500px;top:50%; left:50%; margin:-750px; animation-duration:240s; border-style:dotted; opacity:.25; }
+  @keyframes rot { to { transform: rotate(360deg); } }
+
+  /* ── LAYOUT ── */
+  .page { position: relative; z-index: 1; max-width: 780px; margin: 0 auto; padding: 0 1.25rem 4rem; }
+
+  /* ── HERO ── */
+  .hero {
+    text-align: center;
+    padding: 4rem 1rem 2.5rem;
+    animation: fadeUp .9s ease both;
+  }
+
+  .hero-glyph {
+    font-size: 3.2rem;
+    display: inline-block;
+    color: var(--gold);
+    text-shadow: 0 0 40px rgba(184,115,10,0.5);
+    animation: glow 4s ease-in-out infinite;
+    margin-bottom: 1.2rem;
+    line-height: 1;
+  }
+  @keyframes glow {
+    0%,100% { text-shadow: 0 0 20px rgba(184,115,10,0.35); }
+    50%      { text-shadow: 0 0 70px rgba(184,115,10,0.85); }
+  }
+
+  .hero h1 {
+    font-size: clamp(1.9rem, 5.5vw, 3.2rem);
+    font-weight: 700;
+    color: var(--gold-lt);
+    letter-spacing: .03em;
+    line-height: 1.2;
+    margin-bottom: .4rem;
+  }
+
+  .hero-sub {
+    font-size: clamp(.9rem, 2.2vw, 1.1rem);
+    color: var(--stone);
+    font-family: 'Noto Sans Tamil', sans-serif;
+    font-weight: 300;
+    letter-spacing: .06em;
+    margin-bottom: 1.8rem;
+  }
+
+  .hero-verse {
+    max-width: 480px;
+    margin: 0 auto 0;
+    font-size: .95rem;
+    color: rgba(240,230,208,.6);
+    line-height: 2;
+    font-style: italic;
+    border-left: 2px solid var(--gold);
+    padding-left: 1.2rem;
+    text-align: left;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 2rem 0;
+    opacity: .4;
+  }
+
+  /* ── INPUT PANEL ── */
+  .panel {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 2rem;
+    animation: fadeUp .9s .15s ease both;
+  }
+
+  .panel-label {
+    font-family: 'Noto Sans Tamil', sans-serif;
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    margin-bottom: .8rem;
+    display: block;
+  }
+
+  textarea#q {
+    width: 100%;
+    min-height: 120px;
+    background: rgba(0,0,0,.35);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--text-main);
+    font-family: 'Noto Sans Tamil', sans-serif;
+    font-size: 1rem;
+    line-height: 1.8;
+    padding: .9rem 1.1rem;
+    resize: vertical;
+    outline: none;
+    transition: border-color .3s, box-shadow .3s;
+  }
+  textarea#q:focus {
+    border-color: var(--border-hi);
+    box-shadow: 0 0 24px rgba(184,115,10,.15);
+  }
+  textarea#q::placeholder { color: var(--text-hint); font-style: italic; }
+
+  /* ── EXAMPLE CHIPS ── */
+  .chips {
+    display: flex; flex-wrap: wrap; gap: 7px;
+    margin-top: .9rem;
+  }
+  .chip {
+    background: rgba(184,115,10,.07);
+    border: 1px solid rgba(184,115,10,.2);
+    border-radius: 20px;
+    padding: 4px 13px;
+    font-size: .76rem;
+    font-family: 'Noto Sans Tamil', sans-serif;
+    color: var(--stone);
+    cursor: pointer;
+    transition: all .2s;
+    line-height: 1.7;
+    user-select: none;
+  }
+  .chip:hover {
+    background: rgba(184,115,10,.18);
+    border-color: var(--border-hi);
+    color: var(--gold-lt);
+  }
+
+  /* ── SUBMIT BUTTON ── */
+  .ask-btn {
+    display: block; width: 100%; margin-top: 1.3rem;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold-lt);
+    font-family: 'Noto Serif Tamil', serif;
+    font-size: 1.05rem;
+    letter-spacing: .08em;
+    padding: .9rem 2rem;
+    cursor: pointer;
+    position: relative; overflow: hidden;
+    transition: color .35s;
+  }
+  .ask-btn::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: var(--gold);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform .35s ease;
+    z-index: 0;
+  }
+  .ask-btn span { position: relative; z-index: 1; }
+  .ask-btn:hover:not(:disabled) { color: var(--deep); }
+  .ask-btn:hover:not(:disabled)::before { transform: scaleX(1); }
+  .ask-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+  /* ── LOADER ── */
+  #loader {
+    display: none; text-align: center;
+    padding: 2.5rem 1rem;
+  }
+  #loader.on { display: block; }
+  .spinner-ring {
+    width: 42px; height: 42px;
+    border: 1.5px solid rgba(184,115,10,.2);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: rot .7s linear infinite;
+    margin: 0 auto .9rem;
+  }
+  #loader p {
+    font-family: 'Noto Sans Tamil', sans-serif;
+    font-size: .88rem;
+    color: var(--text-dim);
+    animation: pulse2 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse2 { 0%,100%{opacity:.5} 50%{opacity:1} }
+
+  /* ── ERROR ── */
+  #err {
+    display: none;
+    background: rgba(120,20,0,.18);
+    border: 1px solid rgba(200,50,0,.3);
+    border-radius: 2px;
+    padding: .85rem 1.2rem;
+    margin-top: 1rem;
+    font-family: 'Noto Sans Tamil', sans-serif;
+    font-size: .85rem;
+    color: #f09070;
+    line-height: 1.7;
+  }
+  #err.on { display: block; }
+
+  /* ── RESULT ── */
+  #result {
+    display: none;
+    animation: fadeUp .7s ease both;
+  }
+  #result.on { display: block; }
+
+  /* Kural card */
+  .kural-card {
+    background: rgba(184,115,10,.06);
+    border: 1px solid var(--border-hi);
+    border-radius: 3px;
+    padding: 2rem;
+    margin-bottom: 1.25rem;
+    position: relative;
+  }
+  .kural-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .kural-badge {
+    display: inline-block;
+    border: 1px solid rgba(184,115,10,.3);
+    border-radius: 20px;
+    padding: 3px 14px;
+    font-size: .72rem;
+    font-family: 'Noto Sans Tamil', sans-serif;
+    color: var(--gold);
+    letter-spacing: .1em;
+    margin-bottom: 1.2rem;
+  }
+
+  .kural-text {
+    font-size: clamp(1.1rem, 2.8vw, 1.4rem);
+    font-weight: 600;
+    line-height: 2.2;
+    color: var(--gold-lt);
+    white-space: pre-line;
+    margin-bottom: 1rem;
+    text-shadow: 0 0 30px rgba(184,115,10,.2);
+  }
+
+  .kural-line {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(184,115,10,.3), transparent);
+    margin: 1rem 0;
+  }
+
+  .kural-meaning {
+    font-family: 'Noto Sans Tamil', sans-serif;
+    font-size: .92rem;
+    color: var(--stone);
+    line-height: 1.9;
+    font-style: italic;
+  }
+
+  /* Guidance cards */
+  .guide-card {
+    background: rgba(255,248,235,.03);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1rem;
+    transition: border-color .3s;
+  }
+  .guide-card:hover { border-color: var(--border-hi); }
+
+  .guide-label {
+    font-family: 'Noto Sans Tamil', sans-serif;
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: .7;
+    margin-bottom: .7rem;
+  }
+
+  .guide-text {
+    font-family: 'Noto Sans Tamil', sans-serif;
+    font-size: .95rem;
+    line-height: 2;
+    color: var(--text-main);
+    white-space: pre-line;
+  }
+
+  /* Action row */
+  .actions {
+    display: flex; gap: 10px; flex-wrap: wrap;
+    margin-top: 1.4rem;
+  }
+
+  .act-btn {
+    flex: 1; min-width: 130px;
+    padding: .65rem 1rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--text-dim);
+    font-family: 'Noto Sans Tamil', sans-serif;
+    font-size: .82rem;
+    cursor: pointer;
+    transition: all .2s;
+    text-align: center;
+    letter-spacing: .04em;
+  }
+  .act-btn:hover {
+    background: rgba(184,115,10,.08);
+    border-color: var(--border-hi);
+    color: var(--gold-lt);
+  }
+
+  /* ── HISTORY ── */
+  #history-section {
+    display: none;
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(184,115,10,.12);
+  }
+  #history-section.on { display: block; }
+
+  .history-title {
+    font-family: 'Noto Sans Tamil', sans-serif;
+    font-size: .72rem;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--text-hint);
+    margin-bottom: 1rem;
+  }
+
+  .h-item {
+    padding: .65rem 0;
+    border-bottom: 1px solid rgba(184,115,10,.08);
+    cursor: pointer;
+    transition: opacity .2s;
+  }
+  .h-item:hover { opacity: .65; }
+  .h-q {
+    font-family: 'Noto Sans Tamil', sans-serif;
+    font-size: .82rem;
+    color: var(--text-dim);
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  .h-k {
+    font-size: .75rem;
+    color: var(--text-hint);
+    margin-top: 2px;
+    font-family: 'Noto Serif Tamil', serif;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    margin-top: 4rem;
+    padding-bottom: 2rem;
+    position: relative; z-index: 1;
+  }
+  .footer-seal {
+    font-size: 1.6rem;
+    color: var(--gold);
+    opacity: .35;
+    margin-bottom: .5rem;
+    display: block;
+  }
+  footer p {
+    font-family: 'Noto Sans Tamil', sans-serif;
+    font-size: .75rem;
+    color: var(--text-hint);
+    letter-spacing: .08em;
+    line-height: 2;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 500px) {
+    .panel { padding: 1.4rem 1.1rem; }
+    .kural-card { padding: 1.4rem 1.1rem; }
+    .guide-card { padding: 1.2rem 1.1rem; }
+    .hero { padding-top: 2.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ambient"></div>
+<div class="ring"></div>
+<div class="ring"></div>
+<div class="ring"></div>
+
+<div class="page">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-glyph">⚖</div>
+    <h1>தமிழ் நீதி கண்ணாடி</h1>
+    <p class="hero-sub">திருக்குறள் AI தர்ம வழிகாட்டி</p>
+    <blockquote class="hero-verse">
+      உங்கள் தர்மசங்கடம் என்னவாயினும் —<br>
+      வள்ளுவர் ஏற்கெனவே பதில் சொல்லியிருக்கிறார்.<br>
+      2,100 ஆண்டுகளுக்கு முன்பே.
+    </blockquote>
+  </header>
+
+  <div class="divider"></div>
+
+  <!-- INPUT PANEL -->
+  <div class="panel">
+    <span class="panel-label">உங்கள் தர்மசங்கடம் / கேள்வி</span>
+
+    <textarea id="q" placeholder="எ.கா: என் நண்பன் தவறு செய்கிறான். அவனிடம் நேர்மையாக சொல்ல வேண்டுமா, இல்லை பார்த்தும் பாராமல் இருக்க வேண்டுமா?&#10;&#10;Or in English: My colleague takes credit for my work. Should I confront them or stay silent?"></textarea>
+
+    <div class="chips">
+      <span class="chip" onclick="fill(this)">நண்பனை மன்னிக்க வேண்டுமா?</span>
+      <span class="chip" onclick="fill(this)">பணம் vs பண்பு — எது முக்கியம்?</span>
+      <span class="chip" onclick="fill(this)">தவறை ஒப்புக்கொள்ள வேண்டுமா?</span>
+      <span class="chip" onclick="fill(this)">கோபம் சரியா தவறா?</span>
+      <span class="chip" onclick="fill(this)">பெற்றோர் வார்த்தை கேட்க வேண்டுமா?</span>
+      <span class="chip" onclick="fill(this)">Is silence cowardice or wisdom?</span>
+      <span class="chip" onclick="fill(this)">அன்பு vs கடமை — எது முதலிடம்?</span>
+    </div>
+
+    <button class="ask-btn" id="askBtn" onclick="ask()">
+      <span>திருவள்ளுவரிடம் கேளுங்கள் →</span>
+    </button>
+
+    <div id="err"></div>
+  </div>
+
+  <!-- LOADER -->
+  <div id="loader">
+    <div class="spinner-ring"></div>
+    <p>திருக்குறள் தேடுகிறது...</p>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result">
+    <div class="kural-card">
+      <span class="kural-badge" id="badge">திருக்குறள் —</span>
+      <div class="kural-text" id="kuralText">—</div>
+      <div class="kural-line"></div>
+      <div class="kural-meaning" id="kuralMeaning">—</div>
+    </div>
+
+    <div class="guide-card">
+      <div class="guide-label">வள்ளுவர் கூறுவது</div>
+      <div class="guide-text" id="guidance">—</div>
+    </div>
+
+    <div class="guide-card">
+      <div class="guide-label">ஆழ்ந்த சிந்தனை</div>
+      <div class="guide-text" id="reflection">—</div>
+    </div>
+
+    <div class="actions">
+      <button class="act-btn" onclick="reset()">↩ வேறு கேள்வி</button>
+      <button class="act-btn" id="deepBtn">ஆழமாக அறிய →</button>
+      <button class="act-btn" id="copyBtn" onclick="copyKural()">நகலெடு</button>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div id="history-section">
+    <p class="history-title">முந்தைய கேள்விகள்</p>
+    <div id="historyList"></div>
+  </div>
+
+</div><!-- /page -->
+
+<footer>
+  <span class="footer-seal">ௐ</span>
+  <p>தமிழ் நீதி கண்ணாடி &nbsp;•&nbsp; திருக்குறளுக்கு அன்பான அர்ப்பணிப்பு<br>
+  Powered by Claude AI &nbsp;•&nbsp; Host free on GitHub Pages</p>
+</footer>
+
+<script>
+// ─── state ───────────────────────────────────────────────────────────────────
+const hist = [];
+let lastQ = '', lastK = '';
+
+// ─── helpers ─────────────────────────────────────────────────────────────────
+function fill(el) { document.getElementById('q').value = el.textContent.trim(); }
+
+function setLoading(on) {
+  document.getElementById('loader').classList.toggle('on', on);
+  document.getElementById('askBtn').disabled = on;
+  if (on) document.getElementById('result').classList.remove('on');
+}
+
+function showErr(msg) {
+  const el = document.getElementById('err');
+  el.textContent = msg;
+  el.classList.add('on');
+}
+function hideErr() { document.getElementById('err').classList.remove('on'); }
+
+// ─── ask ─────────────────────────────────────────────────────────────────────
+async function ask() {
+  const q = document.getElementById('q').value.trim();
+  if (!q) { showErr('தயவுசெய்து உங்கள் கேள்வியை உள்ளிடுங்கள்.'); return; }
+  hideErr();
+  setLoading(true);
+
+  const SYSTEM = `You are a Thirukkural scholar. Given any real-life moral dilemma or question (Tamil or English), find the single most relevant Thirukkural couplet and respond ONLY as a valid JSON object — no markdown, no preamble.
+
+Schema:
+{
+  "kuralNumber": <integer 1-1330>,
+  "kuralTamil": "<exact two-line Tamil couplet, lines separated by \\n>",
+  "kuralMeaning": "<clear Tamil prose explanation of the couplet>",
+  "guidance": "<2-3 warm Tamil sentences directly answering the person's specific dilemma using this kural>",
+  "reflection": "<1-2 philosophical Tamil sentences on the deeper human truth this kural reveals>"
+}
+
+Rules:
+- Output ONLY the JSON object. Nothing else.
+- kuralTamil must be authentic traditional text.
+- All explanation fields must be in Tamil.
+- Tone: like a wise grandfather — direct, warm, and profound.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM,
+        messages: [{ role: 'user', content: q }]
+      })
+    });
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || 'API error');
+
+    const raw = (data.content.find(b => b.type === 'text')?.text || '')
+                  .replace(/```json|```/g, '').trim();
+    const p = JSON.parse(raw);
+
+    lastQ = q;
+    lastK = `திருக்குறள் ${p.kuralNumber}: ${p.kuralTamil.split('\n')[0]}`;
+
+    document.getElementById('badge').textContent      = `திருக்குறள் ${p.kuralNumber}`;
+    document.getElementById('kuralText').textContent  = p.kuralTamil;
+    document.getElementById('kuralMeaning').textContent = p.kuralMeaning;
+    document.getElementById('guidance').textContent   = p.guidance;
+    document.getElementById('reflection').textContent = p.reflection;
+
+    // deep-dive button
+    document.getElementById('deepBtn').onclick = () => {
+      const url = `https://claude.ai/new?q=${encodeURIComponent(
+        `"${lastK}" — இந்த குறளைப் பற்றி ஆழமாக விளக்கு. வரலாற்று பின்னணி, வேவ்வேறு உரையாசிரியர்கள் கருத்து, இன்று வாழ்வில் எவ்வாறு பயன்படுத்தலாம் என்று சொல்லு.`
+      )}`;
+      window.open(url, '_blank');
+    };
+
+    addHistory(q, p.kuralNumber, p.kuralTamil.split('\n')[0]);
+    setLoading(false);
+    document.getElementById('result').classList.add('on');
+    document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  } catch (e) {
+    setLoading(false);
+    showErr('பதில் பெறுவதில் பிழை. மீண்டும் முயற்சிக்கவும். (' + e.message + ')');
+  }
+}
+
+// ─── reset ───────────────────────────────────────────────────────────────────
+function reset() {
+  document.getElementById('result').classList.remove('on');
+  document.getElementById('q').value = '';
+  hideErr();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(() => document.getElementById('q').focus(), 400);
+}
+
+// ─── copy ────────────────────────────────────────────────────────────────────
+function copyKural() {
+  const badge = document.getElementById('badge').textContent;
+  const text  = document.getElementById('kuralText').textContent;
+  const mean  = document.getElementById('kuralMeaning').textContent;
+  const full  = `${badge}\n\n${text}\n\n${mean}\n\n— தமிழ் நீதி கண்ணாடி`;
+  navigator.clipboard?.writeText(full).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = 'நகலெடுக்கப்பட்டது ✓';
+    setTimeout(() => btn.textContent = 'நகலெடு', 2200);
+  });
+}
+
+// ─── history ─────────────────────────────────────────────────────────────────
+function addHistory(q, num, line) {
+  hist.unshift({ q, num, line });
+  if (hist.length > 6) hist.pop();
+  const sec  = document.getElementById('history-section');
+  const list = document.getElementById('historyList');
+  sec.classList.add('on');
+  list.innerHTML = hist.map((h, i) => `
+    <div class="h-item" onclick="recall(${i})">
+      <div class="h-q">${h.q}</div>
+      <div class="h-k">குறள் ${h.num}: ${h.line}</div>
+    </div>`).join('');
+}
+
+function recall(i) {
+  document.getElementById('q').value = hist[i].q;
+  ask();
+}
+
+// ─── keyboard shortcut ───────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') ask();
+});
+</script>
+</body>
+</html>
